@@ -1,0 +1,237 @@
+<mat-toolbar color="primary">
+  Airtable Integration Dashboard
+</mat-toolbar>
+
+<div class="container">
+
+  <div class="top-bar">
+
+    <div class="controls-left">
+
+      <div class="filters">
+
+        <mat-form-field appearance="outline">
+          <mat-label>Base</mat-label>
+
+          <mat-select
+            [(value)]="selectedBase"
+            (selectionChange)="onBaseChange($event.value)">
+
+            <mat-option
+              *ngFor="let base of bases"
+              [value]="base">
+
+              {{ base.name }}
+
+            </mat-option>
+
+          </mat-select>
+
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Table</mat-label>
+
+          <mat-select
+            [(value)]="selectedEntity"
+            (selectionChange)="onTableChange($event.value)">
+
+            <mat-option
+              *ngFor="let entity of entities"
+              [value]="entity">
+
+              {{ entity.name }}
+
+            </mat-option>
+
+          </mat-select>
+
+        </mat-form-field>
+
+      </div>
+
+      <div class="search-bar">
+        <mat-form-field appearance="outline">
+          <mat-label>Search</mat-label>
+          <input
+            matInput
+            placeholder="Search records..."
+            (input)="onSearch($event)">
+        </mat-form-field>
+      </div>
+
+    </div>
+
+    <div class="sync-panel">
+      <div class="sync-actions">
+        <button
+          mat-stroked-button
+          color="primary"
+          class="provider-connection-button"
+          [class.connected]="isAirtableConnected"
+          [disabled]="isProviderConnecting"
+          (click)="onConnectAirtableProvider()">
+          {{
+            isAirtableConnected
+              ? 'Airtable is connected'
+              : (isProviderConnecting ? 'Opening OAuth...' : 'Connect Airtable')
+          }}
+        </button>
+
+        <button
+          mat-stroked-button
+          color="primary"
+          [disabled]="isOauthSyncing"
+          (click)="onOauthSync()">
+          {{ isOauthSyncing ? 'OAuth Syncing...' : 'OAuth Sync' }}
+        </button>
+
+        <button
+          mat-raised-button
+          color="primary"
+          [disabled]="isSyncing"
+          (click)="onSyncRevisions()">
+          {{ isSyncing ? 'Syncing...' : 'Sync Revisions' }}
+        </button>
+      </div>
+
+      <div
+        class="sync-status"
+        *ngIf="syncStatusMessage"
+        [class.error]="syncStatusError">
+        {{ syncStatusMessage }}
+      </div>
+    </div>
+
+  </div>
+    <div
+        class="loading-container"
+        *ngIf="isLoading">
+
+        <mat-spinner diameter="50"></mat-spinner>
+
+    </div>
+
+  <div class="grid-wrapper">
+    <ag-grid-angular
+      class="ag-theme-quartz ag-theme-modern grid"
+      [theme]="'legacy'"
+      [rowData]="rowData"
+      [columnDefs]="columnDefs"
+      [pagination]="false"
+      [defaultColDef]="{
+        sortable: true,
+        filter: true,
+        resizable: true
+      }"
+      (cellClicked)="onGridCellClicked($event)"
+      (gridSizeChanged)="onGridSizeChanged()"
+      (firstDataRendered)="onFirstDataRendered()"
+      (gridReady)="onGridReady($event)">
+    </ag-grid-angular>
+
+    <div
+      class="table-pagination"
+      *ngIf="selectedEntity">
+      <button
+        mat-stroked-button
+        color="primary"
+        (click)="goToPreviousPage()"
+        [disabled]="isLoading || currentPage <= 1">
+        Previous
+      </button>
+
+      <span class="table-pagination-summary">
+        {{ getPaginationSummaryText() }}
+      </span>
+
+      <button
+        mat-stroked-button
+        color="primary"
+        (click)="goToNextPage()"
+        [disabled]="isLoading || !hasNextPage">
+        Next
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+<div
+  class="revisions-popup-backdrop"
+  *ngIf="isRevisionsPopupOpen"
+  (click)="closeRevisionsPopup()">
+  <div
+    class="revisions-popup"
+    (click)="$event.stopPropagation()">
+    <div class="revisions-popup-header">
+      <h3>{{ revisionsPopupTitle }}</h3>
+      <button
+        mat-stroked-button
+        color="primary"
+        (click)="closeRevisionsPopup()">
+        Close
+      </button>
+    </div>
+
+    <div class="revisions-popup-body">
+      <div
+        class="revisions-summary"
+        *ngIf="revisionsPopupItems.length > 0">
+        {{ revisionsPopupChangeCount }} {{ revisionsPopupChangeCount === 1 ? 'change' : 'changes' }} found
+      </div>
+
+      <div
+        class="revisions-table-wrapper"
+        *ngIf="revisionsPopupRows.length > 0; else noRevisions">
+        <table class="revisions-matrix-table">
+          <thead>
+            <tr>
+              <th *ngFor="let column of revisionsPopupColumns">
+                {{ getFriendlyColumnName(column) }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of revisionsPopupRows">
+              <td *ngFor="let column of revisionsPopupColumns">
+                <ng-container *ngIf="getRevisionCellDisplay(row, column) as cellValue">
+                  <ng-container [ngSwitch]="getRevisionFieldDisplayType(column)">
+                    <span
+                      *ngSwitchCase="'status'"
+                      class="revision-status-pill"
+                      [ngClass]="getRevisionStatusClass(cellValue)">
+                      {{ cellValue }}
+                    </span>
+
+                    <span
+                      *ngSwitchCase="'assignee'"
+                      class="revision-assignee-pill">
+                      <span class="revision-assignee-avatar">
+                        {{ getRevisionAssigneeInitial(cellValue) }}
+                      </span>
+                      <span class="revision-assignee-name">
+                        {{ cellValue }}
+                      </span>
+                    </span>
+
+                    <span
+                      *ngSwitchDefault
+                      class="revision-plain-value">
+                      {{ cellValue }}
+                    </span>
+                  </ng-container>
+                </ng-container>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ng-template #noRevisions>
+        <p class="no-revisions-text">No revisions found for this row.</p>
+      </ng-template>
+    </div>
+  </div>
+</div>

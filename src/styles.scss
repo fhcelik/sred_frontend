@@ -1,1 +1,57 @@
 /* You can add global styles to this file, and also import other style files */
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+.ag-theme-quartz.ag-theme-modern {
+  --ag-font-family: Roboto, "Helvetica Neue", sans-serif;
+  --ag-font-size: 14px;
+  --ag-active-color: var(--mat-sys-primary, #2b63c6);
+  --ag-background-color: #ffffff;
+  --ag-foreground-color: var(--mat-sys-on-surface, #1b1b21);
+  --ag-header-background-color: #f9fafe;
+  --ag-odd-row-background-color: #fcfdff;
+  --ag-row-hover-color: #eef3ff;
+  --ag-selected-row-background-color: color-mix(
+    in srgb,
+    var(--mat-sys-primary, #2b63c6) 14%,
+    #ffffff
+  );
+  --ag-border-color: #d6dbe8;
+  --ag-secondary-border-color: #e3e8f2;
+  --ag-input-border-color: #c9d1e2;
+  --ag-borders: solid 1px;
+  --ag-border-radius: 10px;
+  --ag-wrapper-border-radius: 12px;
+  --ag-header-height: 52px;
+  --ag-row-height: 46px;
+  --ag-cell-horizontal-padding: 16px;
+  --ag-card-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.ag-theme-quartz.ag-theme-modern .ag-root-wrapper {
+  border: 1px solid #d6dbe8;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.ag-theme-quartz.ag-theme-modern .ag-header {
+  border-bottom: 1px solid #dfe5ef;
+}
+
+.ag-theme-quartz.ag-theme-modern .ag-header-cell {
+  letter-spacing: 0.01em;
+}
+
+.ag-theme-quartz.ag-theme-modern .ag-header-cell-text {
+  font-weight: 600;
+}
+
+.ag-theme-quartz.ag-theme-modern .ag-paging-panel {
+  border-top: 1px solid #dfe5ef;
+  background: #fbfcff;
+}
